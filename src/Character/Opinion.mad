@@ -1,0 +1,17 @@
+// a range from -10 to 10
+export type OpinionRange = OpinionRange(Integer)
+
+// an opinion with a value and a subject
+export type Opinion a = Opinion(OpinionRange, a)
+
+export alias Opinions a = List (Opinion a)
+
+export subject = where {
+  Opinion(_, a) =>
+    a
+}
+
+export view = where {
+  Opinion(v, _) =>
+    v
+}

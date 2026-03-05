@@ -1,0 +1,79 @@
+import type { Maybe } from "Maybe"
+
+import type { Opinion, OpinionRange, Opinions } from "@/Character/Opinion"
+
+import Fn from "Function"
+import List from "List"
+import { Just, Nothing, fromMaybe } from "Maybe"
+
+import Opinion from "@/Character/Opinion"
+import {} from "@/Character/Opinion"
+
+
+
+/*
+Characters are named, unique (by API, not intrinsically) entities which represent opinions
+They aren't animated or particularly complex, see Actor.mad for that.
+*/
+
+
+
+
+// id, name, (likes, dislikes, including people)
+type Character a = Character(Integer, String, Opinions a)
+
+id :: Character a -> Integer
+export id = where {
+  Character(i, _, _) =>
+    i
+}
+
+name :: Character a -> String
+export name = where {
+  Character(_, n, _) =>
+    n
+}
+
+opinions :: Character a -> Opinions a
+export opinions = where {
+  Character(_, _, o) =>
+    o
+}
+
+export ascetic = Character($, $, [])
+
+addOpinion :: List (Opinion a) -> Character a -> Character a
+export addOpinion = (ops, char) => where(char) {
+  Character(i, a, c) =>
+    Character(i, a, List.concat(c, ops))
+}
+
+getOpinion :: Eq a => a -> Character a -> Maybe (Opinion a)
+export getOpinion = (x, c) => pipe(
+  opinions,
+  List.find(
+    pipe(
+      Opinion.subject,
+      Fn.equals(x),
+    ),
+  ),
+)(c)
+
+opinionOn :: Eq a => a -> Character a -> Integer
+export opinionOn = (x, c) => pipe(
+  opinions,
+  List.find(
+    pipe(
+      Opinion.subject,
+      Fn.equals(x),
+    ),
+  ),
+  map(Opinion.view),
+  fromMaybe(0),
+)(c)
+
+// create :: Integer -> String -> Character a
+// export create = (id, name) => {
+//   c = Character(id, name, [])
+//   return c
+// }
